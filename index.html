@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>WebAR - Gauss Yasası Görselleştirme</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  </head>
+  <body style="margin: 0; overflow: hidden;">
+    <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+      
+      <a-marker preset="hiro">
+        <a-cylinder position="0 0 0" radius="0.03" height="4" color="#d4a373"></a-cylinder>
+
+        <a-cylinder 
+          position="0 0 0" 
+          radius="0.6" 
+          height="1.5" 
+          material="color: #48cae4; transparent: true; opacity: 0.4; side: double">
+        </a-cylinder>
+
+        <a-entity id="vector-container"></a-entity>
+
+        <a-text value="Gaussian Surface" position="0.7 0.8 0" scale="0.4 0.4 0.4" color="black"></a-text>
+        <a-text value="E-Field Vector" position="0.8 0 0.1" scale="0.3 0.3 0.3" color="red"></a-text>
+      </a-marker>
+
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+      // Dinamik olarak elektrik alan oklarını oluşturan script
+      const container = document.querySelector('#vector-container');
+      const arrowCount = 12; // Silindir etrafındaki ok sayısı
+      const radius = 0.6;    // Gauss yüzeyi yarıçapı
+
+      for (let i = 0; i < arrowCount; i++) {
+        const angle = (i / arrowCount) * Math.PI * 2;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const rotationY = (i * 360) / arrowCount;
+
+        // Her bir ok için bir grup (entity)
+        const vector = document.createElement('a-entity');
+        vector.setAttribute('position', ${x} 0 ${z});
+        vector.setAttribute('rotation', 0 ${rotationY + 90} 90);
+
+        // Okun gövdesi (Line)
+        const line = document.createElement('a-box');
+        line.setAttribute('width', '0.01');
+        line.setAttribute('height', '0.4');
+        line.setAttribute('depth', '0.01');
+        line.setAttribute('color', 'red');
+        line.setAttribute('position', '0 0.2 0');
+
+        // Okun ucu (Cone)
+        const tip = document.createElement('a-cone');
+        tip.setAttribute('radius-bottom', '0.03');
+        tip.setAttribute('height', '0.1');
+        tip.setAttribute('color', 'red');
+        tip.setAttribute('position', '0 0.4 0');
+
+        vector.appendChild(line);
+        vector.appendChild(tip);
+        container.appendChild(vector);
+      }
+    </script>
+  </body>
+</html>
